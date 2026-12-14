@@ -1,6 +1,5 @@
-# 📊 NGUYỄN THÀNH CÔNG
+#  NGUYỄN THÀNH CÔNG
 
-**🌟 Nhân viên Kế toán | Tin học văn phòng & Ứng dụng AI vào Công việc**
 
 ---
 
@@ -9,13 +8,12 @@
 - 🧑 **Họ và tên:** Nguyễn Thành Công
 - 🎂 **Ngày sinh:** 11/11/1995
 - 📍 **Quê quán:** Huyện Đơn Dương, Tỉnh Lâm Đồng
-- 💼 **Vị trí ứng tuyển:** Nhân viên Kế toán
-
+- 💼 **Vị trí ứng tuyển:** Nhân viên nghiệp
 ---
 
 ## 🎯 MỤC TIÊU NGHỀ NGHIỆP
 
-🚀 Trở thành nhân viên kế toán chuyên nghiệp, vận dụng kỹ năng tin học văn phòng, tư duy số liệu và kinh nghiệm làm việc với khách hàng, hợp đồng, thanh toán trong lĩnh vực bất động sản để hoàn thành công việc chính xác, minh bạch và đúng hạn. Kết hợp công nghệ AI để tự động hóa các tác vụ lặp lại, nâng cao hiệu suất và gắn bó lâu dài với doanh nghiệp.
+🚀 Trở thành nhânchuyên nghiệp, vận dụng kỹ năng tin học văn phòng, tư duy số liệu và kinh nghiệm làm việc với khách hàng, hợp đồng, thanh toán trong lĩnh vực bất động sản để hoàn thành công việc chính xác, minh bạch và đúng hạn. Kết hợp công nghệ AI để tự động hóa các tác vụ lặp lại, nâng cao hiệu suất và gắn bó lâu dài với doanh nghiệp.
 
 ---
 
