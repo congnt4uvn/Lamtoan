@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bé Vui Học Toán</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+body {
+  font-family: "Baloo 2", "Comic Sans MS", "Segoe UI", sans-serif;
+  background: linear-gradient(160deg, #ffe9f3 0%, #e6f4ff 50%, #fff7d6 100%);
+  min-height: 100vh;
+}
+
+.app-wrap { max-width: 860px; }
+
+.app-title {
+  font-weight: 800;
+  color: #ff6b9d;
+  text-shadow: 2px 2px 0 #fff, 4px 4px 0 #ffd6e7;
+}
+
+.mascot-box { display: flex; justify-content: center; height: 170px; }
+
+.bubble {
+  display: inline-block;
+  background: #fff;
+  border: 3px solid #ffb3d1;
+  border-radius: 20px;
+  padding: 4px 16px;
+  font-weight: 600;
+  color: #7a4b8a;
+  margin-bottom: 10px;
+}
+
+.cute-card {
+  border: 4px solid #fff;
+  border-radius: 28px;
+  box-shadow: 0 8px 24px rgba(255, 107, 157, 0.25);
+}
+
+.big-btn {
+  border-radius: 20px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+}
+.big-btn:active { transform: translateY(3px); box-shadow: none; }
+
+.op-card {
+  border-radius: 20px;
+  padding: 12px 16px;
+  height: 100%;
+  border: 3px dashed;
+}
+.op-add { background: #fff0f5; border-color: #ff8fb8; }
+.op-sub { background: #eefaff; border-color: #6fc3ff; }
+.op-mul { background: #f1ffe9; border-color: #86d96a; }
+.op-div { background: #fff7e0; border-color: #ffc14d; }
+.op-title { font-weight: 800; font-size: 1.25rem; }
+
+.question-text {
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  font-weight: 800;
+  color: #5b3b8c;
+  background: #fffbe6;
+  border: 4px dashed #ffd166;
+  border-radius: 24px;
+  padding: 8px 12px;
+}
+
+.opt-btn {
+  width: 100%;
+  font-size: clamp(1.3rem, 5vw, 2rem);
+  font-weight: 800;
+  padding: 14px 8px;
+  border-radius: 22px;
+  border: 4px solid transparent;
+  color: #fff;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+  transition: transform 0.1s;
+}
+.opt-btn:hover:not(:disabled) { transform: scale(1.03); }
+.opt-btn:disabled { opacity: 1; cursor: default; }
+.opt-0 { background: #ff7aa8; }
+.opt-1 { background: #5bb8ff; }
+.opt-2 { background: #6fcf5a; }
+.opt-3 { background: #ffa94d; }
+.opt-btn.correct { background: #28a745; border-color: #fff; animation: pop 0.4s; }
+.opt-btn.wrong { background: #dc3545; border-color: #fff; animation: shake 0.4s; }
+.opt-btn.dim { filter: grayscale(0.7) opacity(0.6); }
+
+.stat { border-radius: 20px; padding: 12px 4px; font-weight: 600; }
+.stat-num { font-size: 2rem; font-weight: 800; }
+.stat-a { background: #d9f7d0; }
+.stat-b { background: #ffe0ec; }
+.stat-c { background: #dff1ff; }
+
+.detail-item {
+  border-radius: 14px;
+  padding: 6px 12px;
+  margin-bottom: 6px;
+  border-left: 8px solid;
+}
+.detail-item.ok { background: #e8f9e3; border-color: #4cbf3a; }
+.detail-item.bad { background: #ffe9ec; border-color: #e5484d; }
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+  </style>
+</head>
+<body>
+  <div class="container py-3 app-wrap">
+    <header class="text-center mb-2">
+      <h1 class="app-title">🌈 Bé Vui Học Toán 🌈</h1>
+      <div id="mascot" class="mascot-box"></div>
+      <div id="bubble" class="bubble">Chào bạn! Mình cùng làm toán nhé!</div>
+    </header>
+
+    <!-- SETUP -->
+    <section id="screen-setup" class="screen">
+      <div class="card cute-card">
+        <div class="card-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold" for="playerName">Tên của bé</label>
+              <input id="playerName" class="form-control form-control-lg" maxlength="30" placeholder="Ví dụ: Bé Na">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold" for="questionCount">Số câu hỏi</label>
+              <div class="input-group input-group-lg">
+                <input id="questionCount" type="number" min="1" max="100" value="10" class="form-control">
+                <button class="btn btn-outline-primary preset" data-n="5" type="button">5</button>
+                <button class="btn btn-outline-primary preset" data-n="10" type="button">10</button>
+                <button class="btn btn-outline-primary preset" data-n="20" type="button">20</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="opsContainer" class="row g-3"></div>
+
+          <div id="setupError" class="alert alert-warning mt-3 d-none"></div>
+
+          <div class="d-grid d-md-flex gap-2 mt-4">
+            <button id="btnStart" class="btn btn-success btn-lg flex-fill big-btn" type="button">🚀 Bắt đầu làm bài</button>
+            <button id="btnHistory" class="btn btn-info btn-lg text-white big-btn" type="button">📒 Lịch sử</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="screen-quiz" class="screen d-none">
+      <div class="card cute-card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <span class="badge rounded-pill text-bg-primary fs-6" id="qProgress">Câu 1/10</span>
+            <span class="badge rounded-pill text-bg-warning fs-6" id="qTimer">⏱ 00:00</span>
+            <span class="badge rounded-pill text-bg-success fs-6" id="qScore">⭐ 0</span>
+          </div>
+          <div class="progress mb-3" style="height: 14px;">
+            <div id="qBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width:0%"></div>
+          </div>
+          <div class="text-center mb-3">
+            <span id="qBadge" class="badge text-bg-secondary mb-2"></span>
+            <div id="qText" class="question-text">1 + 1 = ?</div>
+          </div>
+          <div id="qOptions" class="row g-3"></div>
+          <div class="d-grid mt-4">
+            <button id="btnNext" class="btn btn-primary btn-lg big-btn d-none" type="button">Câu tiếp theo ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="screen-result" class="screen d-none">
+      <div class="card cute-card">
+        <div class="card-body text-center">
+          <h2 id="resTitle" class="fw-bold"></h2>
+          <div class="row g-3 my-2">
+            <div class="col-4"><div class="stat stat-a"><div class="stat-num" id="resCorrect"></div><div>Đúng</div></div></div>
+            <div class="col-4"><div class="stat stat-b"><div class="stat-num" id="resScore"></div><div>Điểm /10</div></div></div>
+            <div class="col-4"><div class="stat stat-c"><div class="stat-num" id="resTime"></div><div>Thời gian</div></div></div>
+          </div>
+          <h5 class="mt-4 text-start">Xem lại bài làm</h5>
+          <div id="resDetails" class="text-start"></div>
+          <div class="d-grid d-md-flex gap-2 mt-4">
+            <button id="btnAgain" class="btn btn-success btn-lg flex-fill big-btn" type="button">🔄 Làm lại</button>
+            <button id="btnResHistory" class="btn btn-info btn-lg text-white big-btn" type="button">📒 Lịch sử</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="screen-history" class="screen d-none">
+      <div class="card cute-card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="m-0">📒 Lịch sử làm bài</h3>
+            <button id="btnClearLog" class="btn btn-outline-danger btn-sm" type="button">Xóa tất cả</button>
+          </div>
+          <div id="historyList"></div>
+          <div class="d-grid mt-3">
+            <button id="btnHistBack" class="btn btn-primary btn-lg big-btn" type="button">⬅️ Quay lại</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="detailTitle">Chi tiết</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body" id="detailBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+  <script>
+// Linh vật p5.js: idle / happy / sad
+let mascotMood = 'idle';
+let mascotMoodUntil = 0;
+
+function mascotReact(mood, ms = 1600) {
+  mascotMood = mood;
+  mascotMoodUntil = performance.now() + ms;
+  if (mood === 'happy') window.mascotBurst && window.mascotBurst();
+}
+
+new p5((p) => {
+  const W = 260, H = 170;
+  let confetti = [];
+  const colors = ['#ff6b9d', '#ffd166', '#6fcf5a', '#5bb8ff', '#b388ff', '#ffa94d'];
+
+  window.mascotBurst = () => {
+    for (let i = 0; i < 45; i++) {
+      confetti.push({
+        x: W / 2, y: 70,
+        vx: p.random(-4, 4), vy: p.random(-7, -2),
+        c: p.random(colors), s: p.random(5, 10), a: p.random(p.TWO_PI),
+      });
+    }
+  };
+
+  p.setup = () => {
+    p.createCanvas(W, H).parent('mascot');
+  };
+
+  p.draw = () => {
+    p.clear();
+    if (mascotMood !== 'idle' && performance.now() > mascotMoodUntil) mascotMood = 'idle';
+    const t = p.frameCount;
+    let dx = 0, dy = Math.sin(t * 0.08) * 3;
+    if (mascotMood === 'happy') dy = -Math.abs(Math.sin(t * 0.25)) * 22;
+    if (mascotMood === 'sad') { dx = Math.sin(t * 0.8) * 3; dy = 4; }
+
+    p.push();
+    p.translate(W / 2 + dx, 95 + dy);
+    p.noStroke();
+
+    // bóng
+    p.fill(0, 0, 0, 20);
+    p.ellipse(0, 62 - dy, 100 - dy * 0.5, 14);
+
+    // tai mèo
+    p.fill('#ffb347');
+    p.triangle(-48, -20, -32, -62, -12, -40);
+    p.triangle(48, -20, 32, -62, 12, -40);
+    p.fill('#ff9ab8');
+    p.triangle(-40, -30, -32, -50, -22, -38);
+    p.triangle(40, -30, 32, -50, 22, -38);
+
+    // thân
+    p.fill('#ffc766');
+    p.ellipse(0, 10, 124, 112);
+    p.fill('#fff1cc');
+    p.ellipse(0, 30, 70, 50);
+
+    // má hồng
+    p.fill(255, 120, 160, 150);
+    p.ellipse(-40, 12, 20, 12);
+    p.ellipse(40, 12, 20, 12);
+
+    // mắt
+    p.stroke('#4a2c5a');
+    p.strokeWeight(4);
+    p.noFill();
+    const blink = (t % 150) < 6;
+    for (const sx of [-24, 24]) {
+      if (mascotMood === 'happy') {
+        p.arc(sx, 0, 18, 18, p.PI, p.TWO_PI);
+      } else if (blink) {
+        p.line(sx - 8, 0, sx + 8, 0);
+      } else {
+        p.noStroke();
+        p.fill('#4a2c5a');
+        p.ellipse(sx, 0, 14, mascotMood === 'sad' ? 12 : 17);
+        p.fill(255);
+        p.ellipse(sx + 3, -4, 5, 5);
+        p.stroke('#4a2c5a');
+        p.noFill();
+      }
+    }
+    if (mascotMood === 'sad') {
+      p.strokeWeight(3);
+      p.line(-34, -16, -16, -10);
+      p.line(34, -16, 16, -10);
+      p.noStroke();
+      p.fill('#5bb8ff');
+      const ty = ((t * 2) % 40);
+      p.ellipse(-28, 12 + ty * 0.6, 6, 9);
+      p.ellipse(28, 12 + ty * 0.6, 6, 9);
+    }
+
+    // mũi + miệng
+    p.noStroke();
+    p.fill('#ff7aa8');
+    p.triangle(-4, 8, 4, 8, 0, 13);
+    p.stroke('#4a2c5a');
+    p.strokeWeight(3);
+    p.noFill();
+    if (mascotMood === 'happy') {
+      p.fill('#c2185b');
+      p.arc(0, 16, 26, 22, 0, p.PI);
+    } else if (mascotMood === 'sad') {
+      p.arc(0, 28, 20, 12, p.PI, p.TWO_PI);
+    } else {
+      p.arc(-6, 14, 12, 10, 0, p.PI);
+      p.arc(6, 14, 12, 10, 0, p.PI);
+    }
+
+    // râu
+    p.strokeWeight(2);
+    p.line(-48, 14, -72, 8); p.line(-48, 20, -72, 22);
+    p.line(48, 14, 72, 8); p.line(48, 20, 72, 22);
+    p.pop();
+
+    // pháo giấy
+    for (const f of confetti) {
+      f.x += f.vx; f.y += f.vy; f.vy += 0.25; f.a += 0.2;
+      p.push();
+      p.translate(f.x, f.y);
+      p.rotate(f.a);
+      p.noStroke();
+      p.fill(f.c);
+      p.rect(-f.s / 2, -f.s / 4, f.s, f.s / 2);
+      p.pop();
+    }
+    confetti = confetti.filter((f) => f.y < H + 10);
+  };
+});
+  </script>
+  <script>
+const LOG_KEY = 'kiemtratoan.log';
+
+const OPS = {
+  add: { label: 'Phép cộng', sym: '+', icon: '➕', cls: 'op-add', types: [[1, 1], [2, 1], [2, 2], [3, 2], [3, 3], [4, 4]], def: [2, 2] },
+  sub: { label: 'Phép trừ', sym: '−', icon: '➖', cls: 'op-sub', types: [[1, 1], [2, 1], [2, 2], [3, 2], [3, 3], [4, 4]], def: [2, 2] },
+  mul: { label: 'Phép nhân', sym: '×', icon: '✖️', cls: 'op-mul', types: [[1, 1], [2, 1], [3, 1], [2, 2], [3, 2], [3, 3]], def: [2, 1] },
+  div: { label: 'Phép chia', sym: '÷', icon: '➗', cls: 'op-div', types: [[1, 1], [2, 1], [3, 1], [4, 1], [3, 2]], def: [2, 1] },
+};
+const REM_MODES = { exact: 'Chia hết (không dư)', remainder: 'Chia có dư' };
+
+const CHEER = ['Giỏi quá! 🎉', 'Tuyệt vời! 🌟', 'Đúng rồi! 👏', 'Siêu giỏi! 🚀', 'Hoan hô! 🥳'];
+const SAD = ['Chưa đúng, cố lên! 💪', 'Ôi, tiếc quá! 😿', 'Lần sau sẽ đúng nhé! 🍀', 'Đừng buồn, thử tiếp nào! 🌈'];
+
+const $ = (id) => document.getElementById(id);
+const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = (arr) => arr[randInt(0, arr.length - 1)];
+const shuffle = (arr) => {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = randInt(0, i);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+};
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const range = (d) => (d === 1 ? [1, 9] : [10 ** (d - 1), 10 ** d - 1]);
+const randDigits = (d) => randInt(...range(d));
+const randDivisor = (d) => (d === 1 ? randInt(2, 9) : randDigits(d));
+const fmtTime = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+const typeLabel = (op, d1, d2) => `${OPS[op].label}: ${d1} số ${OPS[op].sym} ${d2} số`;
+
+// ---------- Màn hình ----------
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.add('d-none'));
+  $('screen-' + name).classList.remove('d-none');
+}
+function say(text) { $('bubble').textContent = text; }
+
+// ---------- Cài đặt ----------
+function buildSetup() {
+  const box = $('opsContainer');
+  box.innerHTML = '<div class="fw-bold mb-2">Chọn một phép tính</div><div class="row g-2 mb-3" id="opPicker"></div><div id="opDetail"></div>';
+  const picker = $('opPicker');
+  Object.entries(OPS).forEach(([key, op], i) => {
+    const col = document.createElement('div');
+    col.className = 'col-6 col-md-3';
+    col.innerHTML = `<input type="radio" class="btn-check" name="op" id="op-${key}" value="${key}" ${i === 0 ? 'checked' : ''}>
+      <label class="btn btn-outline-primary w-100 big-btn" for="op-${key}">${op.icon} ${op.label.replace('Phép ', '')}</label>`;
+    picker.appendChild(col);
+    col.querySelector('input').addEventListener('change', renderOpDetail);
+  });
+  renderOpDetail();
+}
+
+function renderOpDetail() {
+  const key = document.querySelector('input[name=op]:checked').value;
+  const op = OPS[key];
+  let html = `<div class="op-card ${op.cls}"><div class="op-title mb-2">${op.icon} ${op.label}</div>`;
+  html += '<div class="small text-muted mb-1">Chọn một dạng:</div>';
+  op.types.forEach(([d1, d2]) => {
+    const id = `t-${key}-${d1}-${d2}`;
+    const checked = op.def[0] === d1 && op.def[1] === d2 ? 'checked' : '';
+    html += `<div class="form-check"><input class="form-check-input" type="radio" name="qtype" id="${id}" data-d1="${d1}" data-d2="${d2}" ${checked}>
+      <label class="form-check-label" for="${id}">${d1} số ${op.sym} ${d2} số</label></div>`;
+  });
+  if (key === 'div') {
+    html += '<hr class="my-2">';
+    Object.entries(REM_MODES).forEach(([val, label], i) => {
+      html += `<div class="form-check"><input class="form-check-input" type="radio" name="remMode" id="rem-${val}" value="${val}" ${i === 0 ? 'checked' : ''}>
+        <label class="form-check-label" for="rem-${val}">${label}</label></div>`;
+    });
+  }
+  $('opDetail').innerHTML = html + '</div>';
+}
+
+function readSettings() {
+  const op = document.querySelector('input[name=op]:checked').value;
+  const types = [...document.querySelectorAll('#opDetail input[name=qtype]:checked')]
+    .map((el) => ({ op, d1: +el.dataset.d1, d2: +el.dataset.d2 }));
+  const remEl = document.querySelector('input[name=remMode]:checked');
+  const remMode = remEl ? remEl.value : 'exact';
+  const count = parseInt($('questionCount').value, 10);
+  const name = $('playerName').value.trim();
+  return { op, types, remMode, count, name };
+}
+
+// ---------- Tạo câu hỏi ----------
+function numericOptions(ans) {
+  const set = new Set([ans]);
+  for (const d of shuffle([1, -1, 2, -2, 10, -10, 5, -5, 100, -100, 3, -3])) {
+    if (set.size >= 4) break;
+    if (ans + d >= 0) set.add(ans + d);
+  }
+  while (set.size < 4) set.add(Math.max(0, ans + randInt(-20, 20)));
+  return shuffle([...set].map((v) => ({ text: String(v), correct: v === ans })));
+}
+
+function remainderOptions(q, r, b) {
+  const key = (x, y) => `${x}|${y}`;
+  const map = new Map([[key(q, r), { text: `${q} dư ${r}`, correct: true }]]);
+  const add = (x, y) => {
+    if (x < 0 || y < 1 || y > b - 1 || map.has(key(x, y))) return;
+    map.set(key(x, y), { text: `${x} dư ${y}`, correct: false });
+  };
+  add(q, randInt(1, b - 1));
+  add(q + 1, r);
+  add(q - 1, r);
+  add(q + 1, randInt(1, b - 1));
+  add(q - 1, randInt(1, b - 1));
+  while (map.size < 4) add(Math.max(0, q + randInt(-5, 5)), randInt(1, b - 1));
+  const [right, ...wrongs] = [...map.values()];
+  return shuffle([right, ...shuffle(wrongs).slice(0, 3)]);
+}
+
+function makeQuestion(type, remMode) {
+  const { op, d1, d2 } = type;
+  const sym = OPS[op].sym;
+  let a, b, text, options, answerText, badge = typeLabel(op, d1, d2);
+
+  if (op === 'add') {
+    a = randDigits(d1); b = randDigits(d2);
+    options = numericOptions(a + b);
+  } else if (op === 'sub') {
+    do { a = randDigits(d1); b = randDigits(d2); } while (a < b || (d1 === d2 && a === b));
+    options = numericOptions(a - b);
+  } else if (op === 'mul') {
+    a = randDigits(d1); b = randDigits(d2);
+    options = numericOptions(a * b);
+  } else {
+    const wantRem = remMode === 'remainder';
+    const [lo, hi] = range(d1);
+    b = randDivisor(d2);
+    if (wantRem) {
+      do { b = randDivisor(d2); a = randInt(lo, hi); } while (a <= b || a % b === 0);
+      options = remainderOptions(Math.floor(a / b), a % b, b);
+      badge += ' (có dư)';
+    } else {
+      const q = randInt(Math.ceil(lo / b), Math.floor(hi / b));
+      a = b * q;
+      options = numericOptions(q);
+      badge += ' (chia hết)';
+    }
+  }
+  text = `${a} ${sym} ${b} = ?`;
+  answerText = options.find((o) => o.correct).text;
+  return { text, badge, options, answerText, chosen: null, ok: null, seconds: 0 };
+}
+
+// ---------- Làm bài ----------
+let session = null;
+let timerId = null;
+
+function startQuiz() {
+  const s = readSettings();
+  const err = $('setupError');
+  if (!s.types.length) { err.textContent = 'Hãy chọn ít nhất một dạng số cho phép tính nhé!'; err.classList.remove('d-none'); return; }
+  if (!(s.count >= 1 && s.count <= 100)) { err.textContent = 'Số câu hỏi phải từ 1 đến 100.'; err.classList.remove('d-none'); return; }
+  err.classList.add('d-none');
+
+  const hasDiv = s.op === 'div';
+  session = {
+    settings: {
+      name: s.name || 'Bé',
+      count: s.count,
+      types: s.types.map((t) => typeLabel(t.op, t.d1, t.d2)),
+      remMode: hasDiv ? REM_MODES[s.remMode] : null,
+    },
+    questions: Array.from({ length: s.count }, () => makeQuestion(pick(s.types), s.remMode)),
+    index: 0,
+    correct: 0,
+    startedAt: Date.now(),
+    qStart: 0,
+    answered: false,
+  };
+  showScreen('quiz');
+  clearInterval(timerId);
+  timerId = setInterval(updateTimer, 500);
+  updateTimer();
+  renderQuestion();
+  say(`Bắt đầu nào, ${session.settings.name}!`);
+}
+
+function elapsedSec() { return Math.round((Date.now() - session.startedAt) / 1000); }
+function updateTimer() { if (session) $('qTimer').textContent = '⏱ ' + fmtTime(elapsedSec()); }
+
+function renderQuestion() {
+  const q = session.questions[session.index];
+  const n = session.questions.length;
+  session.answered = false;
+  session.qStart = Date.now();
+  $('qProgress').textContent = `Câu ${session.index + 1}/${n}`;
+  $('qScore').textContent = '⭐ ' + session.correct;
+  $('qBar').style.width = (session.index / n) * 100 + '%';
+  $('qBadge').textContent = q.badge;
+  $('qText').textContent = q.text;
+  $('btnNext').classList.add('d-none');
+
+  const box = $('qOptions');
+  box.innerHTML = '';
+  q.options.forEach((o, i) => {
+    const col = document.createElement('div');
+    col.className = 'col-6';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `opt-btn opt-${i}`;
+    btn.textContent = `${'ABCD'[i]}. ${o.text}`;
+    btn.addEventListener('click', () => answer(i));
+    col.appendChild(btn);
+    box.appendChild(col);
+  });
+}
+
+function answer(i) {
+  if (session.answered) return;
+  session.answered = true;
+  const q = session.questions[session.index];
+  const chosen = q.options[i];
+  q.chosen = chosen.text;
+  q.ok = chosen.correct;
+  q.seconds = Math.round((Date.now() - session.qStart) / 100) / 10;
+  if (q.ok) session.correct++;
+
+  const btns = $('qOptions').querySelectorAll('button');
+  btns.forEach((b, k) => {
+    b.disabled = true;
+    if (q.options[k].correct) b.classList.add('correct');
+    else if (k === i) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  $('qScore').textContent = '⭐ ' + session.correct;
+
+  if (q.ok) { mascotReact('happy'); say(pick(CHEER)); }
+  else { mascotReact('sad'); say(`${pick(SAD)} Đáp án: ${q.answerText}`); }
+
+  const last = session.index === session.questions.length - 1;
+  $('btnNext').textContent = last ? '🏁 Xem kết quả' : 'Câu tiếp theo ➡️';
+  $('btnNext').classList.remove('d-none');
+}
+
+function nextQuestion() {
+  if (session.index >= session.questions.length - 1) return finishQuiz();
+  session.index++;
+  renderQuestion();
+  say('Câu mới nè, cố lên!');
+}
+
+// ---------- Kết quả & lưu log ----------
+function loadLog() {
+  try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch { return []; }
+}
+function saveLog(entry) {
+  const log = loadLog();
+  log.unshift(entry);
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch { /* đầy bộ nhớ */ }
+}
+
+function detailHtml(details) {
+  return details.map((d, i) => `
+    <div class="detail-item ${d.ok ? 'ok' : 'bad'}">
+      <b>${i + 1}.</b> ${esc(d.question)}
+      ${d.ok ? `→ <b>${esc(d.chosen)}</b> ✅` : `→ bé chọn <b>${esc(d.chosen)}</b> ❌, đáp án đúng: <b>${esc(d.answer)}</b>`}
+      <small class="text-muted">(${d.seconds}s)</small>
+    </div>`).join('');
+}
+
+function finishQuiz() {
+  clearInterval(timerId);
+  const total = session.questions.length;
+  const duration = elapsedSec();
+  const score10 = Math.round((session.correct / total) * 100) / 10;
+  const details = session.questions.map((q) => ({
+    question: q.text, answer: q.answerText, chosen: q.chosen, ok: q.ok, seconds: q.seconds,
+  }));
+
+  saveLog({
+    id: Date.now(),
+    date: new Date().toISOString(),
+    name: session.settings.name,
+    settings: session.settings,
+    total,
+    correct: session.correct,
+    score10,
+    durationSec: duration,
+    details,
+  });
+
+  $('resTitle').textContent = score10 >= 9 ? '🏆 Xuất sắc!' : score10 >= 7 ? '🎉 Giỏi lắm!' : score10 >= 5 ? '😊 Khá tốt!' : '💪 Cố gắng thêm nhé!';
+  $('resCorrect').textContent = `${session.correct}/${total}`;
+  $('resScore').textContent = score10;
+  $('resTime').textContent = fmtTime(duration);
+  $('resDetails').innerHTML = detailHtml(details);
+  showScreen('result');
+  if (score10 >= 5) { mascotReact('happy', 3000); say('Bài làm đã được lưu rồi nhé! 🌟'); }
+  else { mascotReact('sad', 2500); say('Bài làm đã được lưu. Mình luyện thêm nha!'); }
+  session = null;
+}
+
+// ---------- Lịch sử ----------
+function renderHistory() {
+  const log = loadLog();
+  const box = $('historyList');
+  if (!log.length) { box.innerHTML = '<div class="text-center text-muted py-4">Chưa có bài làm nào. 🐣</div>'; return; }
+  box.innerHTML = `<div class="table-responsive"><table class="table table-hover align-middle">
+    <thead><tr><th>Ngày</th><th>Tên</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th><th></th></tr></thead>
+    <tbody>${log.map((e, i) => `<tr>
+      <td>${esc(new Date(e.date).toLocaleString('vi-VN'))}</td>
+      <td>${esc(e.name)}</td>
+      <td>${e.correct}/${e.total}</td>
+      <td><b>${e.score10}</b></td>
+      <td>${fmtTime(e.durationSec)}</td>
+      <td><button class="btn btn-sm btn-outline-primary" data-i="${i}" type="button">Chi tiết</button></td>
+    </tr>`).join('')}</tbody></table></div>`;
+  box.querySelectorAll('button[data-i]').forEach((b) =>
+    b.addEventListener('click', () => showDetail(log[+b.dataset.i])));
+}
+
+function showDetail(e) {
+  $('detailTitle').textContent = `${e.name} - ${e.score10} điểm - ${fmtTime(e.durationSec)}`;
+  const s = e.settings;
+  $('detailBody').innerHTML = `
+    <p class="mb-2"><b>Dạng toán:</b> ${s.types.map(esc).join('; ')}${s.remMode ? `<br><b>Phép chia:</b> ${esc(s.remMode)}` : ''}</p>
+    ${detailHtml(e.details)}`;
+  bootstrap.Modal.getOrCreateInstance($('detailModal')).show();
+}
+
+function openHistory() {
+  renderHistory();
+  showScreen('history');
+  say('Đây là các bài đã làm nè!');
+}
+
+// ---------- Khởi động ----------
+function goSetup() {
+  showScreen('setup');
+  say('Chọn dạng toán rồi bắt đầu nhé!');
+}
+
+buildSetup();
+document.querySelectorAll('.preset').forEach((b) =>
+  b.addEventListener('click', () => { $('questionCount').value = b.dataset.n; }));
+$('btnStart').addEventListener('click', startQuiz);
+$('btnNext').addEventListener('click', nextQuestion);
+$('btnAgain').addEventListener('click', goSetup);
+$('btnHistory').addEventListener('click', openHistory);
+$('btnResHistory').addEventListener('click', openHistory);
+$('btnHistBack').addEventListener('click', goSetup);
+$('btnClearLog').addEventListener('click', () => {
+  if (confirm('Xóa toàn bộ lịch sử làm bài?')) { localStorage.removeItem(LOG_KEY); renderHistory(); }
+});
+  </script>
+</body>
+</html>
